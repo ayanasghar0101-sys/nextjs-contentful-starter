@@ -232,6 +232,8 @@ export default function GameClient({ initial, siblings = [] }) {
               <button
                 key={c}
                 type="button"
+                aria-label={c}
+                aria-pressed={choice === c}
                 onClick={() => setChoice(c)}
                 className={`btn ${choice === c ? 'btn-gold' : 'btn-ghost'}`}
                 style={{ flexDirection: 'column', gap: 2, padding: '12px 8px' }}
