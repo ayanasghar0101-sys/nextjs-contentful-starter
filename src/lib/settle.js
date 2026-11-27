@@ -1,5 +1,5 @@
 import { periodOf, resultFor, isWin } from './game';
-import { addTransaction } from './db';
+import { db, mutate, addTransaction } from './db';
 
 /**
  * Settles every pending bet whose round has finished. Payouts use the
