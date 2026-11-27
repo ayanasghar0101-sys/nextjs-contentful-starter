@@ -24,6 +24,7 @@ export function buildState(code, user, now = Date.now()) {
       payouts: game.payouts,
       enabled: game.enabled,
       icon: game.icon,
+      category: game.category || 'wingo',
     },
     period,
     startAt: win.startAt,
@@ -37,6 +38,7 @@ export function buildState(code, user, now = Date.now()) {
       number: r.number ?? null,
       sum: r.sum ?? null,
       dice: r.dice || null,
+      digits: r.digits || null,
     })),
     bets: myBets.map((b) => ({
       id: b.id,

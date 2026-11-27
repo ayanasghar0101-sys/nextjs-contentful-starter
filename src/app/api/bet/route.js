@@ -34,7 +34,7 @@ export async function POST(request) {
     return NextResponse.json({ error: 'Site is under maintenance' }, { status: 400 });
   }
 
-  const allowed = game.type === 'dice' ? choicesFor(game) : [...choicesFor(game), ...NUMBER_CHOICES];
+  const allowed = game.type === 'wingo' ? [...choicesFor(game), ...NUMBER_CHOICES] : choicesFor(game);
   if (!allowed.includes(choice)) {
     return NextResponse.json({ error: 'Invalid selection' }, { status: 400 });
   }

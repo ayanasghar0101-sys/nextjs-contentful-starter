@@ -19,12 +19,18 @@ export default async function GamePage({ params }) {
   if (!initial) notFound();
 
   const fresh = db().users.find((u) => u.id === user.id) || user;
+  const data = db();
+  const game = data.games.find((g) => g.code === code);
+  const category = game?.category || 'wingo';
+  const siblings = data.games
+    .filter((g) => g.enabled && (g.category || 'wingo') === category)
+    .map((g) => ({ code: g.code, name: g.name, roundSeconds: g.roundSeconds, type: g.type }));
 
   return (
     <>
       <Header user={fresh} siteName={initial.siteName} />
       <main className="wrap">
-        <GameClient initial={initial} />
+        <GameClient initial={initial} siblings={siblings} />
       </main>
       <BottomNav active="home" />
     </>

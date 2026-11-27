@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 
 const NUM_COLOURS = {
@@ -44,7 +45,7 @@ function coins(value) {
   return Number(value || 0).toLocaleString('en-IN');
 }
 
-export default function GameClient({ initial }) {
+export default function GameClient({ initial, siblings = [] }) {
   const [state, setState] = useState(initial);
   const [tab, setTab] = useState('colour');
   const [choice, setChoice] = useState(null);
@@ -87,7 +88,7 @@ export default function GameClient({ initial }) {
   const ss = String(remaining % 60).padStart(2, '0');
 
   const payouts = state.game.payouts || {};
-  const isDice = state.game.type === 'dice';
+  const isSumGame = state.game.type === 'dice' || state.game.type === '5d';
 
   async function placeBet() {
     setMsg(null);
@@ -124,6 +125,19 @@ export default function GameClient({ initial }) {
 
   return (
     <div style={{ display: 'grid', gap: 12 }}>
+      {siblings.length > 1 ? (
+        <div className="scroll-x">
+          {siblings.map((s) => (
+            <Link
+              key={s.code}
+              href={`/game/${s.code}`}
+              className={`chip${s.code === state.game.code ? ' chip-active' : ''}`}
+            >
+              {s.name}
+            </Link>
+          ))}
+        </div>
+      ) : null}
       {state.maintenance ? (
         <div className="err">Maintenance mode is on — betting is paused by the admin.</div>
       ) : null}
@@ -182,11 +196,25 @@ export default function GameClient({ initial }) {
               className="card-flat"
               style={{ minWidth: 58, padding: '8px 6px', textAlign: 'center' }}
             >
-              <div style={{ fontWeight: 800, fontSize: 16 }}>{r.label}</div>
+              <div
+                style={{
+                  fontWeight: 800,
+                  fontSize: r.digits ? 11 : 16,
+                  letterSpacing: r.digits ? '0.04em' : 0,
+                }}
+              >
+                {r.label}
+              </div>
               <div style={{ display: 'flex', gap: 2, justifyContent: 'center', marginTop: 4 }}>
-                {(r.colours.length ? r.colours : ['green']).map((c) => (
-                  <span key={c} className="dot" style={{ ...dotStyle(c), width: 10, height: 10 }} />
-                ))}
+                {r.digits
+                  ? null
+                  : (r.colours.length ? r.colours : ['green']).map((c) => (
+                      <span
+                        key={c}
+                        className="dot"
+                        style={{ ...dotStyle(c), width: 10, height: 10 }}
+                      />
+                    ))}
               </div>
               <div className="muted" style={{ fontSize: 9, marginTop: 4 }}>
                 {String(r.period).slice(-5)}
@@ -197,8 +225,9 @@ export default function GameClient({ initial }) {
       </div>
 
       <div className="card">
-        {isDice ? (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+        {isSumGame ? (
+          <div style={{ display: 'grid', gap: 8 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             {['big', 'small', 'odd', 'even'].map((c) => (
               <button
                 key={c}
@@ -211,6 +240,12 @@ export default function GameClient({ initial }) {
                 <span style={{ fontSize: 11, opacity: 0.8 }}>{payouts[c] || 2}x</span>
               </button>
             ))}
+            </div>
+            {state.game.type === '5d' ? (
+              <div className="muted" style={{ fontSize: 11, lineHeight: 1.5 }}>
+                Five digits are drawn each round — sum 23-45 pays Big, sum 0-22 pays Small.
+              </div>
+            ) : null}
           </div>
         ) : (
           <>

@@ -31,6 +31,7 @@ export async function GET(request) {
       code: game.code,
       name: game.name,
       type: game.type,
+      category: game.category || 'wingo',
       roundSeconds: game.roundSeconds,
       minBet: game.minBet,
       maxBet: game.maxBet,
@@ -49,6 +50,7 @@ export async function GET(request) {
       number: r.number ?? null,
       sum: r.sum ?? null,
       dice: r.dice || null,
+      digits: r.digits || null,
     })),
     bets: myBets.map((b) => ({
       id: b.id,
