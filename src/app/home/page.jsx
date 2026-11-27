@@ -3,9 +3,20 @@ import { redirect } from 'next/navigation';
 import { getSessionUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { settleIfNeeded } from '@/lib/settle';
+import { GAME_CATEGORIES } from '@/lib/game';
 import { Header, BottomNav, Alert, StatusBadge, coins, timeAgo } from '@/components/Shell';
 
 export const dynamic = 'force-dynamic';
+
+const TYPE_HINT = {
+  wingo: 'Colour · Number',
+  dice: 'Big / Small · Odd / Even',
+  '5d': '5 digits · sum bet',
+};
+
+function roundLabel(seconds) {
+  return seconds < 60 ? `${seconds}s` : `${Math.round(seconds / 60)}m`;
+}
 
 export default async function HomePage({ searchParams }) {
   const sp = (await searchParams) || {};
@@ -46,7 +57,7 @@ export default async function HomePage({ searchParams }) {
               </div>
             </div>
             <Link href="/invite" className="badge badge-pending">
-              Invite & earn
+              Invite &amp; earn
             </Link>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 9, marginTop: 14 }}>
@@ -65,21 +76,49 @@ export default async function HomePage({ searchParams }) {
           </div>
         ) : null}
 
-        <div className="section-title">All games</div>
-        <div className="grid-games">
-          {games.map((g) => (
-            <Link key={g.code} href={`/game/${g.code}`} className="game-card">
-              <div style={{ fontSize: 22 }}>{g.icon}</div>
-              <div style={{ fontWeight: 800, fontSize: 14 }}>{g.name}</div>
-              <div className="muted" style={{ fontSize: 11 }}>
-                {g.roundSeconds}s round · {g.type === 'dice' ? 'Dice' : 'Colour'}
+        <div className="section-title">Game lobby</div>
+
+        {GAME_CATEGORIES.map((cat) => {
+          const list = games.filter((g) => (g.category || 'wingo') === cat.key);
+          if (!list.length) return null;
+          return (
+            <div key={cat.key} style={{ marginBottom: 14 }}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'baseline',
+                  justifyContent: 'space-between',
+                  margin: '4px 0 8px',
+                }}
+              >
+                <div style={{ fontWeight: 800, fontSize: 14 }}>{cat.name}</div>
+                <div className="muted" style={{ fontSize: 11 }}>
+                  {cat.tagline}
+                </div>
               </div>
-              <span className="badge badge-win" style={{ alignSelf: 'flex-start' }}>
-                Play now
-              </span>
-            </Link>
-          ))}
-        </div>
+              <div className="grid-games">
+                {list.map((g) => (
+                  <Link key={g.code} href={`/game/${g.code}`} className="game-card">
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                      }}
+                    >
+                      <span style={{ fontSize: 20 }}>{g.icon}</span>
+                      <span className="badge badge-pending">{roundLabel(g.roundSeconds)}</span>
+                    </div>
+                    <div style={{ fontWeight: 800, fontSize: 13.5 }}>{g.name}</div>
+                    <div className="muted" style={{ fontSize: 10.5 }}>
+                      {TYPE_HINT[g.type] || 'Colour prediction'}
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          );
+        })}
 
         <div className="section-title">Recent bets</div>
         <div className="card">
