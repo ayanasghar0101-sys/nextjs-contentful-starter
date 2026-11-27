@@ -2,6 +2,15 @@ import { periodOf, resultFor, isWin } from './game';
 import { db, mutate, addTransaction } from './db';
 
 /**
+ * Settles finished rounds only when something is actually pending, so normal
+ * page loads never rewrite the data file.
+ */
+export async function settleIfNeeded(now = Date.now()) {
+  if (!db().bets.some((b) => b.status === 'pending')) return false;
+  return mutate((data) => settlePending(data, now));
+}
+
+/**
  * Settles every pending bet whose round has finished. Payouts use the
  * multiplier stored on the bet at placement time.
  */
