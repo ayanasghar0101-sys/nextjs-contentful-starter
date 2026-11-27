@@ -196,7 +196,8 @@ export async function changePasswordAction(formData) {
 export async function adminRequestAction(formData) {
   await requireAdmin();
   const id = String(formData.get('id') || '');
-  const decision = String(formData.get('decision') || '');
+  const raw = String(formData.get('decision') || '').toLowerCase();
+  const decision = raw.startsWith('approve') ? 'approve' : raw.startsWith('reject') ? 'reject' : '';
 
   const result = await mutate((data) => {
     const req = data.requests.find((r) => r.id === id);
