@@ -2,78 +2,190 @@ import crypto from 'crypto';
 
 export const GAME_SECRET = process.env.GAME_SECRET || 'lucky-wingo-demo-secret-v1';
 
+const COLOUR_PAYOUTS = { green: 2, red: 2, violet: 4.5, number: 9 };
+const SUM_PAYOUTS = { big: 2, small: 2, odd: 2, even: 2 };
+
+export const GAME_CATEGORIES = [
+  { key: 'wingo', name: 'Win Go', tagline: 'Colour prediction · 0-9' },
+  { key: 'trx', name: 'TRX', tagline: 'Tron colour rounds' },
+  { key: 'k3', name: 'K3 Dice', tagline: '3 dice · big / small' },
+  { key: 'd5', name: '5D', tagline: '5 digit lottery' },
+];
+
 export const DEFAULT_GAMES = [
   {
     code: 'wingo30',
     name: 'Win Go 30s',
+    category: 'wingo',
     type: 'wingo',
     roundSeconds: 30,
     enabled: true,
     minBet: 10,
     maxBet: 50000,
-    payouts: { green: 2, red: 2, violet: 4.5, number: 9 },
+    payouts: { ...COLOUR_PAYOUTS },
     icon: '⚡',
   },
   {
     code: 'wingo1m',
     name: 'Win Go 1 Min',
+    category: 'wingo',
     type: 'wingo',
     roundSeconds: 60,
     enabled: true,
     minBet: 10,
     maxBet: 50000,
-    payouts: { green: 2, red: 2, violet: 4.5, number: 9 },
+    payouts: { ...COLOUR_PAYOUTS },
     icon: '⏱️',
   },
   {
     code: 'wingo3m',
     name: 'Win Go 3 Min',
+    category: 'wingo',
     type: 'wingo',
     roundSeconds: 180,
     enabled: true,
     minBet: 10,
     maxBet: 100000,
-    payouts: { green: 2, red: 2, violet: 4.5, number: 9 },
+    payouts: { ...COLOUR_PAYOUTS },
     icon: '🕒',
   },
   {
     code: 'wingo5m',
     name: 'Win Go 5 Min',
+    category: 'wingo',
     type: 'wingo',
     roundSeconds: 300,
     enabled: true,
     minBet: 10,
     maxBet: 100000,
-    payouts: { green: 2, red: 2, violet: 4.5, number: 9 },
+    payouts: { ...COLOUR_PAYOUTS },
     icon: '🕔',
   },
   {
-    code: 'dice1m',
-    name: 'Dice 1 Min',
+    code: 'trx1m',
+    name: 'TRX 1 Min',
+    category: 'trx',
+    type: 'wingo',
+    roundSeconds: 60,
+    enabled: true,
+    minBet: 10,
+    maxBet: 50000,
+    payouts: { ...COLOUR_PAYOUTS },
+    icon: '🔺',
+  },
+  {
+    code: 'trx3m',
+    name: 'TRX 3 Min',
+    category: 'trx',
+    type: 'wingo',
+    roundSeconds: 180,
+    enabled: true,
+    minBet: 10,
+    maxBet: 100000,
+    payouts: { ...COLOUR_PAYOUTS },
+    icon: '🔻',
+  },
+  {
+    code: 'trx5m',
+    name: 'TRX 5 Min',
+    category: 'trx',
+    type: 'wingo',
+    roundSeconds: 300,
+    enabled: true,
+    minBet: 10,
+    maxBet: 100000,
+    payouts: { ...COLOUR_PAYOUTS },
+    icon: '🪙',
+  },
+  {
+    code: 'k3_1m',
+    name: 'K3 Dice 1 Min',
+    category: 'k3',
     type: 'dice',
     roundSeconds: 60,
     enabled: true,
     minBet: 10,
     maxBet: 50000,
-    payouts: { big: 2, small: 2, odd: 2, even: 2 },
+    payouts: { ...SUM_PAYOUTS },
     icon: '🎲',
   },
   {
-    code: 'dice3m',
-    name: 'Dice 3 Min',
+    code: 'k3_3m',
+    name: 'K3 Dice 3 Min',
+    category: 'k3',
     type: 'dice',
     roundSeconds: 180,
     enabled: true,
     minBet: 10,
     maxBet: 50000,
-    payouts: { big: 2, small: 2, odd: 2, even: 2 },
+    payouts: { ...SUM_PAYOUTS },
     icon: '🎯',
+  },
+  {
+    code: 'k3_5m',
+    name: 'K3 Dice 5 Min',
+    category: 'k3',
+    type: 'dice',
+    roundSeconds: 300,
+    enabled: true,
+    minBet: 10,
+    maxBet: 100000,
+    payouts: { ...SUM_PAYOUTS },
+    icon: '🎰',
+  },
+  {
+    code: 'k3_10m',
+    name: 'K3 Dice 10 Min',
+    category: 'k3',
+    type: 'dice',
+    roundSeconds: 600,
+    enabled: true,
+    minBet: 10,
+    maxBet: 100000,
+    payouts: { ...SUM_PAYOUTS },
+    icon: '🎴',
+  },
+  {
+    code: 'd5_1m',
+    name: '5D 1 Min',
+    category: 'd5',
+    type: '5d',
+    roundSeconds: 60,
+    enabled: true,
+    minBet: 10,
+    maxBet: 50000,
+    payouts: { ...SUM_PAYOUTS },
+    icon: '🔢',
+  },
+  {
+    code: 'd5_3m',
+    name: '5D 3 Min',
+    category: 'd5',
+    type: '5d',
+    roundSeconds: 180,
+    enabled: true,
+    minBet: 10,
+    maxBet: 50000,
+    payouts: { ...SUM_PAYOUTS },
+    icon: '🧮',
+  },
+  {
+    code: 'd5_5m',
+    name: '5D 5 Min',
+    category: 'd5',
+    type: '5d',
+    roundSeconds: 300,
+    enabled: true,
+    minBet: 10,
+    maxBet: 100000,
+    payouts: { ...SUM_PAYOUTS },
+    icon: '📊',
   },
 ];
 
 export const COLOUR_HEX = {
-  green: '#1fb26b',
-  red: '#e03e52',
+  green: '#18b76a',
+  red: '#e5484d',
   violet: '#8b5cf6',
 };
 
@@ -96,6 +208,7 @@ function digest(gameCode, period) {
 
 export function resultFor(game, period) {
   const buf = digest(game.code, period);
+
   if (game.type === 'dice') {
     const dice = [buf[0] % 6 + 1, buf[1] % 6 + 1, buf[2] % 6 + 1];
     const sum = dice[0] + dice[1] + dice[2];
@@ -109,6 +222,21 @@ export function resultFor(game, period) {
       label: String(sum),
     };
   }
+
+  if (game.type === '5d') {
+    const digits = [buf[0] % 10, buf[1] % 10, buf[2] % 10, buf[3] % 10, buf[4] % 10];
+    const sum = digits.reduce((a, b) => a + b, 0);
+    return {
+      kind: '5d',
+      digits,
+      sum,
+      big: sum >= 23,
+      odd: sum % 2 === 1,
+      colours: [],
+      label: digits.join(''),
+    };
+  }
+
   const number = buf[0] % 10;
   const colours = [];
   if (number === 0) colours.push('red', 'violet');
@@ -126,10 +254,10 @@ export function multiplierFor(game, choice) {
 
 export function isWin(game, choice, result) {
   if (!choice || !result) return false;
-  if (result.kind === 'dice') {
-    if (choice === 'big') return result.big;
+  if (result.kind === 'dice' || result.kind === '5d') {
+    if (choice === 'big') return Boolean(result.big);
     if (choice === 'small') return !result.big;
-    if (choice === 'odd') return result.odd;
+    if (choice === 'odd') return Boolean(result.odd);
     if (choice === 'even') return !result.odd;
     return false;
   }
@@ -144,7 +272,7 @@ export function choiceLabel(choice) {
 }
 
 export function choicesFor(game) {
-  if (game.type === 'dice') return ['big', 'small', 'odd', 'even'];
+  if (game.type === 'dice' || game.type === '5d') return ['big', 'small', 'odd', 'even'];
   return ['green', 'red', 'violet'];
 }
 
