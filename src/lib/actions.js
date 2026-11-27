@@ -175,6 +175,24 @@ function data_ok(amount) {
   return Number.isFinite(amount) && amount > 0;
 }
 
+export async function changePasswordAction(formData) {
+  const user = await requireUser();
+  const current = String(formData.get('current') || '');
+  const next = String(formData.get('next') || '');
+
+  if (next.length < 6) fail('/account', 'New password must be at least 6 characters');
+  const stored = db().users.find((u) => u.id === user.id);
+  if (!stored || !verifyPassword(current, stored.password)) {
+    fail('/account', 'Current password is incorrect');
+  }
+
+  await mutate((data) => {
+    const target = data.users.find((u) => u.id === user.id);
+    if (target) target.password = hashPassword(next);
+  });
+  ok('/account', 'Password updated successfully');
+}
+
 export async function adminRequestAction(formData) {
   await requireAdmin();
   const id = String(formData.get('id') || '');
